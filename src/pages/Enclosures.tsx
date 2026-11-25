@@ -3,7 +3,7 @@ import { describeError, supabase } from '../lib/supabase';
 import { must, useLoad } from '../lib/useLoad';
 import { useAuth } from '../lib/auth';
 import type { EnclosureOccupancy } from '../lib/types';
-import { Card, ErrorNote, Field, Loading, Modal, OccupancyBar } from '../components/ui';
+import { ErrorNote, Field, Loading, Modal, OccupancyBar } from '../components/ui';
 
 export default function Enclosures() {
   const { can } = useAuth();
@@ -49,22 +49,22 @@ export default function Enclosures() {
       </div>
 
       <div className="card-grid">
-        {rows.map((e) => (
-          <Card key={e.enclosure_id} className="enclosure-card">
-            <div className="pad">
-              <div className="row">
-                <strong>{e.enclosure_name}</strong>
-                <span className={`badge right ${e.available <= 0 ? 'badge-warn' : 'badge-neutral'}`}>{e.occupied} / {e.capacity}</span>
-              </div>
-              <div className="muted small">{e.enclosure_type} · {e.location}</div>
-              <OccupancyBar occupied={e.occupied} capacity={e.capacity} />
-              <div className="small">{e.occupants ?? <span className="muted">Empty</span>}</div>
-              {isAdmin && <button className="btn btn-xs" onClick={() => setEditing(e)}>Edit</button>}
+        {rows.map((e, i) => (
+          <div key={e.enclosure_id} className="tile">
+            <div className="row">
+              <span className="tile-num">{String(i + 1).padStart(2, '0')}</span>
+              {e.available <= 0 && <span className="badge badge-warn right">Full</span>}
             </div>
-          </Card>
+            <div className="tile-display">{e.occupied}<span>/{e.capacity}</span></div>
+            <div className="tile-title">{e.enclosure_name}</div>
+            <div className="tile-label">{e.enclosure_type} · {e.location}</div>
+            <OccupancyBar occupied={e.occupied} capacity={e.capacity} />
+            <div className="tile-occupants">{e.occupants ?? 'Empty'}</div>
+            {isAdmin && <button className="btn btn-xs" onClick={() => setEditing(e)}>Edit</button>}
+          </div>
         ))}
         {isAdmin && (
-          <button className="card add-card" onClick={() => setEditing('new')}>+ Add Enclosure</button>
+          <button className="add-tile" onClick={() => setEditing('new')}>+ Add Enclosure</button>
         )}
       </div>
 
