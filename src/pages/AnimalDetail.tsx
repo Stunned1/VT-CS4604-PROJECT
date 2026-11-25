@@ -154,7 +154,7 @@ export default function AnimalDetail() {
                               : (
                                 <span className="nowrap">
                                   <span className={t.follow_up_due_date < todayISO() ? 'warn-text' : ''}>
-                                    Due {formatDate(t.follow_up_due_date)}
+                                    {t.follow_up_due_date < todayISO() ? 'Overdue · ' : 'Due '}{formatDate(t.follow_up_due_date)}
                                   </span>
                                   {clinical && inCare && (
                                     <button className="btn btn-xs" onClick={() => act(() =>
