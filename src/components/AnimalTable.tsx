@@ -1,0 +1,41 @@
+import { Link } from 'react-router-dom';
+import type { AnimalOverview } from '../lib/types';
+import { formatDate, sexLabel } from '../lib/format';
+import { Empty, StatusBadge } from './ui';
+
+export default function AnimalTable({ rows }: { rows: AnimalOverview[] }) {
+  if (rows.length === 0) return <Empty>No animals match.</Empty>;
+  return (
+    <div className="table-wrap">
+      <table className="table">
+        <thead>
+          <tr>
+            <th>Animal ID</th>
+            <th>Species</th>
+            <th>Age / Sex</th>
+            <th>Enclosure</th>
+            <th>Caregiver</th>
+            <th>Intake date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((a) => (
+            <tr key={a.animal_id}>
+              <td><Link to={`/animals/${a.animal_id}`} className="id-link">#{a.animal_id}</Link></td>
+              <td>
+                <Link to={`/animals/${a.animal_id}`} className="plain-link">{a.common_name ?? a.scientific_name}</Link>{' '}
+                <em className="sci">{a.scientific_name}</em>
+              </td>
+              <td>{a.age_group} / {sexLabel(a.sex)}</td>
+              <td>{a.enclosure_name ?? '—'}</td>
+              <td>{a.caregivers ?? <span className="muted">Unassigned</span>}</td>
+              <td>{formatDate(a.intake_date)}</td>
+              <td><StatusBadge status={a.status} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
