@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './lib/auth';
 import Layout from './components/Layout';
+import ThemeToggle from './components/ThemeToggle';
 import Login from './pages/Login';
 import Home from './pages/Home';
 import Animals from './pages/Animals';
@@ -17,6 +18,7 @@ function Gate() {
   if (!staff) {
     return (
       <div className="login-page">
+        <ThemeToggle className="login-theme" />
         <div className="login-card">
           <h1>Not a staff account</h1>
           <p>

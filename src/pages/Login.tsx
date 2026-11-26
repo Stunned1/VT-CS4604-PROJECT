@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import { ErrorNote, Field } from '../components/ui';
+import ThemeToggle from '../components/ThemeToggle';
 
 export default function Login() {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
@@ -29,6 +30,7 @@ export default function Login() {
 
   return (
     <div className="login-page">
+      <ThemeToggle className="login-theme" />
       <form className="login-card" onSubmit={submit}>
         <h1>WildTrack</h1>
         <p className="muted">Wildlife rehabilitation records. Staff sign-in only.</p>

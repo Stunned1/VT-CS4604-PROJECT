@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { initials } from '../lib/format';
+import ThemeToggle from './ThemeToggle';
 
 export default function Layout() {
   const { staff, can, signOut } = useAuth();
@@ -34,6 +35,7 @@ export default function Layout() {
             aria-label="Search animals"
           />
         </form>
+        <ThemeToggle />
         {can('Admin', 'Veterinarian', 'Rehabilitator') && (
           <Link to="/intake/new" className="btn btn-primary">+ New Intake</Link>
         )}

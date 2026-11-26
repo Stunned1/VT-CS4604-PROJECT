@@ -409,3 +409,19 @@ input[type='checkbox'] { accent-color: var(--salt); width: 14px; height: 14px; }
 
 /* Loading text */
 .muted.pad { font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; }
+
+/* Theme toggle: plain text control, like the nav links. */
+.theme-toggle {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ash);
+  white-space: nowrap;
+  transition: color var(--fast);
+}
+.theme-toggle:hover { color: var(--salt); }
+.login-theme { position: fixed; top: 18px; right: 16px; }
