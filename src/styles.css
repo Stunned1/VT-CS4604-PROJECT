@@ -425,3 +425,20 @@ input[type='checkbox'] { accent-color: var(--salt); width: 14px; height: 14px; }
 }
 .theme-toggle:hover { color: var(--salt); }
 .login-theme { position: fixed; top: 18px; right: 16px; }
+
+/* ------------------------------------------------------- theme switching */
+/* View Transitions: the new theme fades in over a snapshot of the old one
+   (no dip to transparent), with the same deceleration curve as the rest. */
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: theme-fade-in 0.5s cubic-bezier(0.22, 0.61, 0.36, 1); }
+@keyframes theme-fade-in { from { opacity: 0; } }
+
+/* Fallback for browsers without View Transitions: tween colors briefly. */
+.theme-fading, .theme-fading *, .theme-fading *::before, .theme-fading *::after {
+  transition: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease, fill 0.45s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(root) { animation: none; }
+  .theme-fading, .theme-fading * { transition: none !important; }
+}
