@@ -53,9 +53,11 @@ export default function Enclosures() {
           <div key={e.enclosure_id} className="tile">
             <div className="row">
               <span className="tile-num">{String(i + 1).padStart(2, '0')}</span>
-              {e.available <= 0 && <span className="badge badge-warn right">Full</span>}
+              {e.available <= 0 && <span className="badge tone-red right">Full</span>}
             </div>
-            <div className="tile-display">{e.occupied}<span>/{e.capacity}</span></div>
+            <div className={`tile-display ${e.available <= 0 ? 'is-full' : e.occupied / e.capacity >= 0.75 ? 'is-high' : ''}`}>
+              {e.occupied}<span>/{e.capacity}</span>
+            </div>
             <div className="tile-title">{e.enclosure_name}</div>
             <div className="tile-label">{e.enclosure_type} · {e.location}</div>
             <OccupancyBar occupied={e.occupied} capacity={e.capacity} />

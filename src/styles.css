@@ -112,8 +112,8 @@ h2 {
 }
 .crumbs a:hover { color: var(--salt); }
 
-/* Warnings stay achromatic: full-strength tone plus a dot, never a hue. */
-.warn-text { color: var(--salt); }
+/* Warnings: amber plus a dot, so meaning never rests on color alone. */
+.warn-text { color: var(--amber); }
 .warn-text::before { content: '● '; font-size: 8px; vertical-align: 2px; }
 
 /* --------------------------------------------------------------- header */
@@ -199,6 +199,8 @@ h2 {
   margin-top: auto;
 }
 .tile-display span { color: var(--ash); }
+.tile-display.is-full { color: var(--red); }
+.tile-display.is-high { color: var(--amber); }
 .tile:hover { filter: brightness(0.82); }
 .tile-num { font-size: 10px; color: var(--ash); letter-spacing: 0.06em; }
 .tile-title { font-size: 13px; letter-spacing: 0.04em; margin-top: 8px; }
@@ -219,10 +221,10 @@ h2 {
 .add-tile:hover { color: var(--salt); }
 
 .occ-bar { height: 1px; background: var(--ghost); margin: 8px 0 4px; }
-.occ-fill { height: 1px; transition: width var(--slow); }
-.occ-ok { background: var(--veil); }
-.occ-high { background: var(--strong); }
-.occ-full { background: var(--salt); height: 3px; margin-top: -1px; }
+.occ-fill { height: 2px; margin-top: -0.5px; transition: width var(--slow); }
+.occ-ok { background: var(--green); }
+.occ-high { background: var(--amber); }
+.occ-full { background: var(--red); height: 3px; margin-top: -1px; }
 
 /* --------------------------------------------------------------- tables */
 .table-wrap { overflow-x: auto; }
@@ -292,6 +294,7 @@ h2 {
 .role-rehabilitator { --c: var(--blue); }
 .role-volunteer { --c: var(--green); }
 .role-admin { --c: var(--pink); }
+.overdue-count { color: var(--amber); }
 
 .avatar {
   display: inline-grid;
@@ -388,13 +391,20 @@ input[type='checkbox'] { accent-color: var(--salt); width: 14px; height: 14px; }
 .field-wide { grid-column: 1 / -1; }
 .field-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--ash); }
 .field-hint { font-size: 11px; color: var(--ash); letter-spacing: 0.04em; }
-.field-error { font-size: 11px; color: var(--salt); letter-spacing: 0.04em; }
+.field-error { font-size: 11px; color: var(--red); letter-spacing: 0.04em; }
 .field-error::before { content: '● '; font-size: 7px; vertical-align: 1px; }
 .checkbox { display: flex; align-items: center; gap: 10px; font-size: 12px; letter-spacing: 0.06em; }
 .form-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 0 16px 16px; }
 .narrow > form > .form-actions { padding: 0; }
 
-.error-note, .info-note { border: 1px solid var(--salt); padding: 12px 14px; margin: 0 16px 16px; line-height: 1.6; }
+.error-note, .info-note {
+  --c: var(--red);
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+  background: color-mix(in srgb, var(--c) 8%, transparent);
+  padding: 12px 14px;
+  margin: 0 16px 16px;
+  line-height: 1.6;
+}
 .error-note::before, .info-note::before {
   display: block;
   font-size: 10px;
@@ -403,9 +413,9 @@ input[type='checkbox'] { accent-color: var(--salt); width: 14px; height: 14px; }
   color: var(--ash);
   margin-bottom: 4px;
 }
-.error-note::before { content: '● Not saved'; color: var(--salt); }
-.info-note { border-color: var(--ghost); }
-.info-note::before { content: 'Note'; }
+.error-note::before { content: '● Not saved'; color: var(--red); }
+.info-note { --c: var(--blue); }
+.info-note::before { content: '● Note'; color: var(--blue); }
 .stack > .error-note, .narrow .error-note, .login-card .error-note, .login-card .info-note { margin: 0; }
 
 .gbif-results { list-style: none; margin: 0; padding: 0; border: 1px solid var(--ghost); max-height: 300px; overflow-y: auto; }

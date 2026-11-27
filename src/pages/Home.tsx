@@ -50,8 +50,8 @@ export default function Home() {
       <div className="stats">
         <div className="stat"><span>Active cases</span><strong>{data.animals.length}</strong></div>
         <div className="stat"><span>Animals in care</span><strong>{data.enclosures.reduce((n, e) => n + e.occupied, 0)}</strong></div>
-        <div className="stat"><span>Enclosures near capacity</span><strong>{nearCapacity}</strong></div>
-        <div className="stat"><span>Overdue follow-ups</span><strong className={overdue ? 'warn-text' : ''}>{overdue}</strong></div>
+        <div className="stat"><span>Enclosures near capacity</span><strong className={nearCapacity ? 'overdue-count' : ''}>{nearCapacity}</strong></div>
+        <div className="stat"><span>Overdue follow-ups</span><strong className={overdue ? 'overdue-count' : ''}>{overdue}</strong></div>
       </div>
 
       <Card
