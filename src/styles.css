@@ -1,8 +1,8 @@
 /* =====================================================================
    WildTrack theme: "darkroom contact sheet".
    Absolute black canvas, one foreground tone, weight-300 type, 1px ghost
-   lines, square corners, no shadows, no fills. Hierarchy comes from tone
-   (salt vs ash), size and tracking, never from color or bold.
+   lines, square corners, no shadows, no fills. Color is reserved for
+   meaning (status, alerts); everything else is tone, size and tracking.
    Two themes share one token set: --void is the canvas, --salt the single
    foreground tone. Light mode is the exact inverse (a contact print).
    ===================================================================== */
@@ -17,6 +17,16 @@
   --veil: rgba(248, 248, 248, 0.45);
   --strong: rgba(248, 248, 248, 0.8);
   --backdrop: rgba(0, 0, 0, 0.85);
+
+  /* Status palette: bright tints that read on black. */
+  --green: #5fd08f;
+  --teal: #4fd1c5;
+  --blue: #74a9ff;
+  --amber: #f2b84b;
+  --red: #ff6b6b;
+  --violet: #b69cff;
+  --pink: #f58ac9;
+  --grey: #8a8a8a;
 }
 
 :root[data-theme='light'] {
@@ -29,6 +39,16 @@
   --veil: rgba(10, 10, 10, 0.5);
   --strong: rgba(10, 10, 10, 0.8);
   --backdrop: rgba(248, 248, 248, 0.85);
+
+  /* Status palette: deeper shades that keep 4.5:1 contrast on off-white. */
+  --green: #1b7a43;
+  --teal: #0d7069;
+  --blue: #2457c5;
+  --amber: #995a00;
+  --red: #c02f2a;
+  --violet: #6a45c0;
+  --pink: #a92d75;
+  --grey: #6b6b6b;
 }
 
 :root {
@@ -255,16 +275,23 @@ h2 {
   color: var(--ash);
   background: transparent;
 }
-.badge-warn { color: var(--salt); border-color: var(--salt); }
-.badge-warn::before { content: '● '; font-size: 7px; vertical-align: 1px; }
-.badge-info { color: var(--salt); }
-.badge-good { color: var(--salt); border-color: var(--veil); }
-.badge-neutral { color: var(--veil); }
-.badge-muted { color: var(--ash); }
-[class*='role-'] { border: 0; padding: 0; }
-.role-veterinarian, .role-admin { color: var(--salt); }
-.role-rehabilitator { color: var(--veil); }
-.role-volunteer { color: var(--ash); }
+.badge[class*='tone-'], .badge[class*='role-'] {
+  color: var(--c);
+  border-color: color-mix(in srgb, var(--c) 45%, transparent);
+  background: color-mix(in srgb, var(--c) 10%, transparent);
+}
+.badge[class*='tone-']::before { content: '● '; font-size: 7px; vertical-align: 1px; }
+.tone-green  { --c: var(--green); }
+.tone-teal   { --c: var(--teal); }
+.tone-blue   { --c: var(--blue); }
+.tone-amber  { --c: var(--amber); }
+.tone-red    { --c: var(--red); }
+.tone-violet { --c: var(--violet); }
+.tone-grey   { --c: var(--grey); }
+.role-veterinarian { --c: var(--violet); }
+.role-rehabilitator { --c: var(--blue); }
+.role-volunteer { --c: var(--green); }
+.role-admin { --c: var(--pink); }
 
 .avatar {
   display: inline-grid;

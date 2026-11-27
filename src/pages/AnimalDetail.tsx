@@ -183,7 +183,7 @@ export default function AnimalDetail() {
                     <tbody>
                       {data.meds.map((m) => (
                         <tr key={m.medication_plan_id}>
-                          <td>{m.medication_name} {isActive(m) && <span className="badge badge-info">Active</span>}</td>
+                          <td>{m.medication_name} {isActive(m) && <span className="badge tone-blue">Active</span>}</td>
                           <td>{m.dose_amount} {m.dose_unit}</td>
                           <td>{m.interval_hours} h</td>
                           <td>{formatDateTime(m.start_at)}</td>
@@ -212,7 +212,7 @@ export default function AnimalDetail() {
                     <tbody>
                       {data.feeding.map((f) => (
                         <tr key={f.schedule_id}>
-                          <td>{f.food_type} {isActive(f) && <span className="badge badge-info">Active</span>}</td>
+                          <td>{f.food_type} {isActive(f) && <span className="badge tone-blue">Active</span>}</td>
                           <td>{f.amount} {f.amount_unit}</td>
                           <td>{f.interval_hours} h</td>
                           <td>{formatDateTime(f.start_at)}</td>
@@ -237,7 +237,7 @@ export default function AnimalDetail() {
                   <tbody>
                     {data.housing.map((h) => (
                       <tr key={h.assignment_id}>
-                        <td>{h.enclosure?.enclosure_name} {!h.end_at && <span className="badge badge-good">Current</span>}</td>
+                        <td>{h.enclosure?.enclosure_name} {!h.end_at && <span className="badge tone-green">Current</span>}</td>
                         <td>{h.enclosure?.location}</td>
                         <td>{formatDateTime(h.start_at)}</td>
                         <td>{h.end_at ? formatDateTime(h.end_at) : '—'}</td>

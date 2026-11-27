@@ -1,13 +1,18 @@
 import { useEffect, type ReactNode } from 'react';
 
+/** One color per status; the label text always carries the meaning too. */
+const STATUS_TONES: Record<string, string> = {
+  'Needs Review': 'amber',
+  'In Treatment': 'blue',
+  Stable: 'teal',
+  Released: 'green',
+  Transferred: 'violet',
+  Deceased: 'red',
+  Euthanized: 'red',
+};
+
 export function StatusBadge({ status }: { status: string }) {
-  const tone =
-    status === 'Needs Review' ? 'warn'
-    : status === 'In Treatment' ? 'info'
-    : status === 'Released' ? 'good'
-    : status === 'Stable' ? 'neutral'
-    : 'muted';
-  return <span className={`badge badge-${tone}`}>{status}</span>;
+  return <span className={`badge tone-${STATUS_TONES[status] ?? 'grey'}`}>{status}</span>;
 }
 
 export function RoleBadge({ role }: { role: string }) {
