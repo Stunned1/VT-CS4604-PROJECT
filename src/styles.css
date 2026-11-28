@@ -498,6 +498,23 @@ input[type='checkbox'] { accent-color: var(--salt); width: 14px; height: 14px; }
   .theme-fading, .theme-fading * { transition: none !important; }
 }
 
+/* ------------------------------------------------------------- dropdowns */
+/* Native macOS selects ignore border-radius, so draw our own square select
+   with a caret made of two gradients (theme-aware via var(--ash)). */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 30px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ash) 50%),
+    linear-gradient(135deg, var(--ash) 50%, transparent 50%);
+  background-position: calc(100% - 15px) 52%, calc(100% - 10px) 52%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+.card-actions select { padding-right: 28px; }
+
 /* ------------------------------------------------------ enclosure detail */
 .tone-text-red { color: var(--red); }
 .stat-denominator { color: var(--ash); }
