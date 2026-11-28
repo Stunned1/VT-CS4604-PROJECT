@@ -239,6 +239,11 @@ h2 {
 }
 .table th, .table td { padding: 10px 16px; border-bottom: 1px solid var(--ghost); vertical-align: middle; }
 .table tbody tr:last-child td { border-bottom: 0; }
+.table tbody tr { transition: background-color var(--fast); }
+.table tbody tr:hover { background: color-mix(in srgb, var(--salt) 6%, transparent); }
+.table tr.selected { background: color-mix(in srgb, var(--salt) 4%, transparent); }
+.row-link { cursor: pointer; }
+.row-link:hover .id-link, .row-link:hover .plain-link { color: var(--salt); }
 .table tr.selected td { border-bottom-color: var(--veil); }
 .table tr.selected td:first-child { color: var(--salt); }
 .total-row td { color: var(--salt); border-top: 1px solid var(--veil); }

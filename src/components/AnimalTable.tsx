@@ -1,9 +1,10 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import type { AnimalOverview } from '../lib/types';
 import { formatDate, sexLabel } from '../lib/format';
 import { Empty, StatusBadge } from './ui';
 
 export default function AnimalTable({ rows }: { rows: AnimalOverview[] }) {
+  const navigate = useNavigate();
   if (rows.length === 0) return <Empty>No animals match.</Empty>;
   return (
     <div className="table-wrap">
@@ -21,7 +22,16 @@ export default function AnimalTable({ rows }: { rows: AnimalOverview[] }) {
         </thead>
         <tbody>
           {rows.map((a) => (
-            <tr key={a.animal_id}>
+            <tr
+              key={a.animal_id}
+              className="row-link"
+              onClick={(e) => {
+                // Real links inside the row (ID, name) keep their own behavior,
+                // e.g. Cmd/Ctrl-click opening a new tab.
+                if ((e.target as HTMLElement).closest('a')) return;
+                navigate(`/animals/${a.animal_id}`);
+              }}
+            >
               <td><Link to={`/animals/${a.animal_id}`} className="id-link">#{a.animal_id}</Link></td>
               <td>
                 <Link to={`/animals/${a.animal_id}`} className="plain-link">{a.common_name ?? a.scientific_name}</Link>{' '}
