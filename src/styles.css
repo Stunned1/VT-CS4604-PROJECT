@@ -207,11 +207,16 @@ h2 {
 .tile-display span { color: var(--ash); }
 /* Tiles put the big number right under the index so it lines up across a row. */
 .tile .tile-display { margin-top: 12px; }
+.tile { position: relative; cursor: pointer; }
+.tile-link::after { content: ''; position: absolute; inset: 0; }
+.tile-link:hover { color: var(--salt); }
+.tile .btn { position: relative; z-index: 1; }
+.tile:focus-within { outline: 1px solid var(--veil); outline-offset: -1px; }
 .tile-display.is-full { color: var(--red); }
 .tile-display.is-high { color: var(--amber); }
 .tile:hover { filter: brightness(0.82); }
 .tile-num { font-size: 10px; color: var(--ash); letter-spacing: 0.06em; }
-.tile-title { font-size: 13px; letter-spacing: 0.04em; margin-top: 8px; }
+.tile-title { display: block; font-size: 13px; letter-spacing: 0.04em; margin-top: 8px; }
 .tile-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--ash); }
 .tile-occupants { font-size: 11px; color: var(--veil); letter-spacing: 0.04em; min-height: 2.6em; }
 .tile .btn { align-self: flex-start; margin-top: 4px; }
@@ -492,3 +497,8 @@ input[type='checkbox'] { accent-color: var(--salt); width: 14px; height: 14px; }
   ::view-transition-new(root) { animation: none; }
   .theme-fading, .theme-fading * { transition: none !important; }
 }
+
+/* ------------------------------------------------------ enclosure detail */
+.tone-text-red { color: var(--red); }
+.stat-denominator { color: var(--ash); }
+.stat .occ-bar { margin-top: 10px; }

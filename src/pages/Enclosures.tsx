@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { describeError, supabase } from '../lib/supabase';
 import { must, useLoad } from '../lib/useLoad';
 import { useAuth } from '../lib/auth';
@@ -58,7 +59,8 @@ export default function Enclosures() {
             <div className={`tile-display ${e.available <= 0 ? 'is-full' : e.occupied / e.capacity >= 0.75 ? 'is-high' : ''}`}>
               {e.occupied}<span>/{e.capacity}</span>
             </div>
-            <div className="tile-title">{e.enclosure_name}</div>
+            {/* The name link stretches over the whole tile (see .tile-link), so the tile is one big link. */}
+            <Link to={`/enclosures/${e.enclosure_id}`} className="tile-title tile-link">{e.enclosure_name}</Link>
             <div className="tile-label">{e.enclosure_type} · {e.location}</div>
             <OccupancyBar occupied={e.occupied} capacity={e.capacity} />
             <div className="tile-occupants">{e.occupants ?? 'Empty'}</div>
@@ -84,7 +86,7 @@ export default function Enclosures() {
   );
 }
 
-function EnclosureDialog({ enclosure, onClose, onDone }: {
+export function EnclosureDialog({ enclosure, onClose, onDone }: {
   enclosure: EnclosureOccupancy | null; onClose: () => void; onDone: () => void;
 }) {
   const [f, setF] = useState({

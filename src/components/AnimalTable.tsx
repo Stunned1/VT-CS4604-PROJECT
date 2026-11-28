@@ -38,7 +38,11 @@ export default function AnimalTable({ rows }: { rows: AnimalOverview[] }) {
                 <em className="sci">{a.scientific_name}</em>
               </td>
               <td>{a.age_group} / {sexLabel(a.sex)}</td>
-              <td>{a.enclosure_name ?? '—'}</td>
+              <td>
+                {a.enclosure_id ? (
+                  <Link to={`/enclosures/${a.enclosure_id}`} className="plain-link">{a.enclosure_name}</Link>
+                ) : '—'}
+              </td>
               <td>{a.caregivers ?? <span className="muted">Unassigned</span>}</td>
               <td>{formatDate(a.intake_date)}</td>
               <td><StatusBadge status={a.status} /></td>
