@@ -166,12 +166,18 @@ h2 {
 .card-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
 .card-actions select, .card-actions input { padding: 5px 8px; font-size: 12px; }
 
-/* Contact-sheet mosaic: tiles sit flush; the 1px seams are the grid's own background. */
+/* Contact-sheet mosaic: tiles sit flush. Each tile draws its right/bottom
+   seam and the grid draws top/left, so leftover space in a partial last row
+   stays canvas-colored. */
 .stats, .card-grid {
   display: grid;
-  gap: 1px;
-  background: var(--ghost);
-  border: 1px solid var(--ghost);
+  gap: 0;
+  border-top: 1px solid var(--ghost);
+  border-left: 1px solid var(--ghost);
+}
+.stats > *, .card-grid > * {
+  border-right: 1px solid var(--ghost);
+  border-bottom: 1px solid var(--ghost);
 }
 .stats { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .card-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
@@ -199,6 +205,8 @@ h2 {
   margin-top: auto;
 }
 .tile-display span { color: var(--ash); }
+/* Tiles put the big number right under the index so it lines up across a row. */
+.tile .tile-display { margin-top: 12px; }
 .tile-display.is-full { color: var(--red); }
 .tile-display.is-high { color: var(--amber); }
 .tile:hover { filter: brightness(0.82); }
