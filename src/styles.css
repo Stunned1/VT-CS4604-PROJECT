@@ -514,6 +514,7 @@ select {
   cursor: pointer;
 }
 .card-actions select { padding-right: 28px; }
+.filter-search { width: 220px; }
 
 /* ------------------------------------------------------ enclosure detail */
 .tone-text-red { color: var(--red); }
