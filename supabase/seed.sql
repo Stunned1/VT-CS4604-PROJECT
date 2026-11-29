@@ -213,6 +213,11 @@ insert into public.outcome (case_id, outcome_type, outcome_date, outcome_locatio
   (19, 'Transferred', current_date - 28, 'Southwest Virginia Wildlife Center, Roanoke',  'Transferred for rabies-vector species quarantine'),
   (20, 'Euthanized',  current_date - 30, null,                                           'Humane euthanasia, non-repairable fracture');
 
+-- ---------------------------------------- clinician-set care status (migration 0005)
+update public.animal set care_status = 'In Treatment' where animal_id in (1002, 1004, 1008, 1009, 1012, 1013);
+update public.animal set care_status = 'Critical' where animal_id in (1015, 1011);
+update public.animal set care_status = 'Ready for Release' where animal_id in (1007, 1017);
+
 -- ---------------------------------------- move identity counters past seed
 select setval(pg_get_serial_sequence('public.staff_member', 'staff_id'),        (select max(staff_id) from public.staff_member));
 select setval(pg_get_serial_sequence('public.enclosure', 'enclosure_id'),       (select max(enclosure_id) from public.enclosure));
