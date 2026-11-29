@@ -520,3 +520,7 @@ select {
 .tone-text-red { color: var(--red); }
 .stat-denominator { color: var(--ash); }
 .stat .occ-bar { margin-top: 10px; }
+
+/* ---------------------------------------------------------- care status */
+.tone-pink { --c: var(--pink); }
+.badge-stack { display: inline-flex; flex-wrap: wrap; gap: 6px; }

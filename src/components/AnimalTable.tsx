@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import type { AnimalOverview } from '../lib/types';
 import { formatDate, sexLabel } from '../lib/format';
-import { Empty, StatusBadge } from './ui';
+import { Empty, NeedsReviewFlag, StatusBadge } from './ui';
 
 export default function AnimalTable({ rows }: { rows: AnimalOverview[] }) {
   const navigate = useNavigate();
@@ -45,7 +45,12 @@ export default function AnimalTable({ rows }: { rows: AnimalOverview[] }) {
               </td>
               <td>{a.caregivers ?? <span className="muted">Unassigned</span>}</td>
               <td>{formatDate(a.intake_date)}</td>
-              <td><StatusBadge status={a.status} /></td>
+              <td>
+                <span className="badge-stack">
+                  <StatusBadge status={a.status} />
+                  {a.needs_review && <NeedsReviewFlag />}
+                </span>
+              </td>
             </tr>
           ))}
         </tbody>

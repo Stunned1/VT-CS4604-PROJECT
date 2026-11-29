@@ -13,6 +13,8 @@ export const SEXES = [
 ] as const;
 export const AGE_GROUPS = ['Unknown', 'Infant', 'Juvenile', 'Adult'] as const;
 export const OUTCOME_TYPES = ['Released', 'Transferred', 'Deceased', 'Euthanized', 'Other'] as const;
+export const CARE_STATUSES = ['Critical', 'In Treatment', 'Stable', 'Ready for Release'] as const;
+export type CareStatus = (typeof CARE_STATUSES)[number];
 
 export interface StaffMember {
   staff_id: number;
@@ -40,7 +42,13 @@ export interface AnimalOverview {
   in_care: boolean;
   caregivers: string | null;
   next_follow_up_date: string | null;
+  /** Outcome type once discharged, otherwise the clinician-set care status. */
   status: string;
+  care_status: CareStatus;
+  /** An open follow-up is past due (computed, not stored). */
+  needs_review: boolean;
+  status_updated_at: string | null;
+  status_updated_by_name: string | null;
 }
 
 export interface EnclosureOccupancy {
