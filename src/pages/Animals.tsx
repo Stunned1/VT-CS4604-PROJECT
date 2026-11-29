@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { must, useLoad } from '../lib/useLoad';
 import type { AnimalOverview, EnclosureOccupancy, StaffMember } from '../lib/types';
-import { ANIMAL_GROUPS } from '../lib/types';
+import { ANIMAL_GROUPS, CARE_STATUSES } from '../lib/types';
 import AnimalTable from '../components/AnimalTable';
 import { Card, ErrorNote, Loading } from '../components/ui';
 
@@ -21,6 +21,7 @@ export default function Animals() {
   const group = params.get('group') ?? '';
   const enclosure = params.get('enclosure') ?? '';
   const caregiver = params.get('caregiver') ?? '';
+  const status = params.get('status') ?? '';
 
   function setParam(key: string, value: string, fallback = '') {
     const next = new URLSearchParams(params);
@@ -66,6 +67,7 @@ export default function Animals() {
       if (scope === 'care' && !a.in_care) return false;
       if (scope === 'closed' && a.in_care) return false;
       if (group && a.animal_group !== group) return false;
+      if (status === 'review' ? !a.needs_review : status && a.status !== status) return false;
       if (enclosure && String(a.enclosure_id) !== enclosure) return false;
       if (caregiver === UNASSIGNED) {
         if (!a.in_care || caredBy.hasActive.has(a.animal_id)) return false;
@@ -76,9 +78,9 @@ export default function Animals() {
       return [String(a.animal_id), a.common_name, a.scientific_name, a.enclosure_name, a.caregivers, a.identification_notes]
         .some((v) => v?.toLowerCase().includes(needle));
     });
-  }, [data, q, scope, group, enclosure, caregiver, caredBy]);
+  }, [data, q, scope, group, status, enclosure, caregiver, caredBy]);
 
-  const anyFilter = q || scope !== 'care' || group || enclosure || caregiver;
+  const anyFilter = q || scope !== 'care' || status || group || enclosure || caregiver;
 
   return (
     <div className="stack">
@@ -101,6 +103,11 @@ export default function Animals() {
               <option value="care">In care</option>
               <option value="closed">Discharged</option>
               <option value="all">All admissions</option>
+            </select>
+            <select value={status} onChange={(e) => setParam('status', e.target.value)} aria-label="Care status">
+              <option value="">All statuses</option>
+              {CARE_STATUSES.map((s) => <option key={s}>{s}</option>)}
+              <option value="review">Needs Review</option>
             </select>
             <select value={group} onChange={(e) => setParam('group', e.target.value)} aria-label="Animal group">
               <option value="">All groups</option>
