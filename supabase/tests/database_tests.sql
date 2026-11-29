@@ -289,6 +289,41 @@ select pg_temp.check('D23 current_staff() returns the signed-in staff member', '
   $q$do $x$ begin if (select role from public.current_staff()) <> 'Rehabilitator' then raise exception 'wrong staff'; end if; end $x$$q$, 'OK');
 
 -- =====================================================================
+-- E. Clinician-set care status (migration 0005)
+-- =====================================================================
+select pg_temp.check('E01 rehabilitator can change status; who/when is stamped', 'rehab@wildtrack.example',
+  $q$do $x$ begin
+       update public.animal set care_status = 'Ready for Release' where animal_id = 1004;
+       if (select care_status from public.animal where animal_id = 1004) <> 'Ready for Release' then raise exception 'not changed'; end if;
+       if (select status_updated_by from public.animal where animal_id = 1004) is distinct from
+          (select staff_id from public.staff_member where email = 'rehab@wildtrack.example') then raise exception 'not stamped'; end if;
+     end $x$$q$, 'OK');
+select pg_temp.check('E02 admin cannot change status', 'admin@wildtrack.example',
+  $q$update public.animal set care_status = 'Critical' where animal_id = 1002$q$, '42501');
+select pg_temp.check('E03 status must be in list', 'vet@wildtrack.example',
+  $q$update public.animal set care_status = 'Sleeping' where animal_id = 1002$q$, '23514');
+select pg_temp.check('E04 discharged animal status is frozen', 'vet@wildtrack.example',
+  $q$update public.animal set care_status = 'Critical' where animal_id = 1001$q$, '23514');
+select pg_temp.check('E05 volunteer status update has no effect (RLS)', 'volunteer@wildtrack.example',
+  $q$do $x$ begin
+       update public.animal set care_status = 'Critical' where animal_id = 1002;
+       if (select care_status from public.animal where animal_id = 1002) <> 'In Treatment' then raise exception 'volunteer changed status'; end if;
+     end $x$$q$, 'OK');
+select pg_temp.check('E06 audit columns cannot be written directly', 'rehab@wildtrack.example',
+  $q$update public.animal set status_updated_by = 1 where animal_id = 1004$q$, '42501');
+select pg_temp.check('E07 overdue follow-up shows as needs_review flag', null,
+  $q$do $x$ begin
+       if not (select needs_review from public.animal_overview where animal_id = 1004) then raise exception 'flag missing'; end if;
+       if (select status from public.animal_overview where animal_id = 1004) <> (select care_status from public.animal where animal_id = 1004) then raise exception 'status not care_status'; end if;
+     end $x$$q$, 'OK');
+select pg_temp.check('E08 intake can set an initial status', 'rehab@wildtrack.example',
+  $q$do $x$ declare v int; begin
+       v := public.create_intake(p_found_location => 'x', p_rescue_reason => 'x', p_initial_condition => 'x',
+                                 p_enclosure_id => 6, p_species_id => 6, p_care_status => 'Critical');
+       if (select care_status from public.animal where animal_id = v) <> 'Critical' then raise exception 'initial status not saved'; end if;
+     end $x$$q$, 'OK');
+
+-- =====================================================================
 -- Results
 -- =====================================================================
 select
