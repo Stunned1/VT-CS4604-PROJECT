@@ -4,7 +4,7 @@ import { describeError, supabase } from '../lib/supabase';
 import { must, useLoad } from '../lib/useLoad';
 import { useAuth } from '../lib/auth';
 import { searchGbifSpecies, type GbifSpecies } from '../lib/gbif';
-import { AGE_GROUPS, ANIMAL_GROUPS, SEXES, type EnclosureOccupancy } from '../lib/types';
+import { AGE_GROUPS, ANIMAL_GROUPS, CARE_STATUSES, SEXES, type EnclosureOccupancy } from '../lib/types';
 import { todayISO, validatePhone } from '../lib/format';
 import { Card, ErrorNote, Field, Loading } from '../components/ui';
 
@@ -12,7 +12,7 @@ const blank = {
   scientificName: '', commonName: '', animalGroup: 'Bird', gbifKey: null as number | null,
   sex: 'U', ageGroup: 'Unknown', identificationNotes: '',
   intakeDate: todayISO(), dateFound: '', foundLocation: '', rescueReason: '', initialCondition: '',
-  initialWeight: '', finderName: '', finderPhone: '', enclosureId: '', assignMe: true,
+  initialWeight: '', finderName: '', finderPhone: '', enclosureId: '', assignMe: true, careStatus: 'Stable',
 };
 
 export default function NewIntake() {
@@ -87,6 +87,7 @@ export default function NewIntake() {
       p_finder_phone: form.finderPhone.trim() || undefined,
       p_enclosure_id: Number(form.enclosureId),
       p_caregiver_staff_id: clinical && form.assignMe && staff ? staff.staff_id : undefined,
+      p_care_status: clinical ? form.careStatus : undefined,
     });
     setBusy(false);
     if (error) return setError(describeError(error));
@@ -152,6 +153,13 @@ export default function NewIntake() {
                 {AGE_GROUPS.map((g) => <option key={g}>{g}</option>)}
               </select>
             </Field>
+            {clinical && (
+              <Field label="Initial status" hint="Can be changed later on the animal's page.">
+                <select value={form.careStatus} onChange={(e) => set({ careStatus: e.target.value })}>
+                  {CARE_STATUSES.map((s) => <option key={s}>{s}</option>)}
+                </select>
+              </Field>
+            )}
             <Field label="Identification notes" wide>
               <textarea rows={2} maxLength={300} value={form.identificationNotes}
                 onChange={(e) => set({ identificationNotes: e.target.value })} placeholder="Leg bands, scars, markings…" />
