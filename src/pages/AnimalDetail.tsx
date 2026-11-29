@@ -4,12 +4,12 @@ import { describeError, supabase } from '../lib/supabase';
 import { must, useLoad } from '../lib/useLoad';
 import { useAuth } from '../lib/auth';
 import {
-  OUTCOME_TYPES, RESCUE_CASE_COLUMNS,
+  CARE_STATUSES, OUTCOME_TYPES, RESCUE_CASE_COLUMNS,
   type AnimalOverview, type CareAssignment, type EnclosureOccupancy, type FeedingSchedule,
   type HousingAssignment, type MedicationPlan, type Outcome, type RescueCase, type StaffMember, type Treatment,
 } from '../lib/types';
 import { formatDate, formatDateTime, sexLabel, todayISO } from '../lib/format';
-import { Card, Empty, ErrorNote, Field, Loading, Modal, StatusBadge } from '../components/ui';
+import { Card, Empty, ErrorNote, Field, Loading, Modal, NeedsReviewFlag, STATUS_TONES, StatusBadge } from '../components/ui';
 
 type Tab = 'treatments' | 'medications' | 'feeding' | 'housing' | 'case';
 type Dialog = null | 'treatment' | 'medication' | 'feeding' | 'move' | 'outcome' | 'assign';
@@ -100,7 +100,31 @@ export default function AnimalDetail() {
                 <h1>{a.common_name ?? a.scientific_name}</h1>
                 <em className="sci">{a.scientific_name}</em> <span className="muted">· {a.animal_group}</span>
               </div>
-              <StatusBadge status={a.status} />
+              <div className="status-control">
+                {clinical && inCare ? (
+                  // Only vets/rehabilitators can change status; the database enforces the same rule.
+                  <select
+                    aria-label="Care status"
+                    className={`status-select tone-${STATUS_TONES[a.care_status]}`}
+                    value={a.care_status}
+                    onChange={(e) => {
+                      const care_status = e.target.value;
+                      act(() => supabase.from('animal').update({ care_status }).eq('animal_id', a.animal_id));
+                    }}
+                  >
+                    {CARE_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                ) : (
+                  <StatusBadge status={a.status} />
+                )}
+                {a.needs_review && <NeedsReviewFlag />}
+                {inCare && a.status_updated_at && (
+                  <div className="status-meta">
+                    Status set {formatDateTime(a.status_updated_at)}
+                    {a.status_updated_by_name && ` by ${a.status_updated_by_name}`}
+                  </div>
+                )}
+              </div>
             </div>
             <dl className="facts">
               <div><dt>Sex</dt><dd>{sexLabel(a.sex)}</dd></div>

@@ -524,3 +524,12 @@ select {
 /* ---------------------------------------------------------- care status */
 .tone-pink { --c: var(--pink); }
 .badge-stack { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.status-control { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; margin-left: auto; }
+.status-control select { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; padding: 6px 30px 6px 10px; }
+.status-meta { font-size: 10px; color: var(--ash); letter-spacing: 0.06em; text-align: right; }
+.status-select {
+  color: var(--c);
+  border-color: color-mix(in srgb, var(--c) 45%, transparent);
+  background-color: color-mix(in srgb, var(--c) 10%, transparent);
+}
+.status-select option { color: var(--salt); }
