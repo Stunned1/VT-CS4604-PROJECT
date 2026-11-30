@@ -46,8 +46,9 @@ For a real account, an admin adds the person on the Staff page; they then use
 | View animals, enclosures, staff, reports        |   ✓   |  ✓  |   ✓   |     ✓     |
 | New intake, move enclosure, assign caregivers   |   ✓   |  ✓  |   ✓   |           |
 | Log treatments, feeding schedules, outcomes     |       |  ✓  |   ✓   |           |
+| Change an animal's care status                  |       |  ✓  |   ✓   |           |
 | Prescribe medication, record euthanasia         |       |  ✓  |       |           |
-| Manage staff and enclosures                     |   ✓   |     |       |           |
+| Manage staff and enclosures, view any profile   |   ✓   |     |       |           |
 | See the finder's name and phone                 |   ✓   |  ✓  |   ✓   |           |
 
 The app hides buttons a role cannot use, but the database enforces every rule. Requests sent
@@ -59,7 +60,7 @@ straight to the API get the same answer.
 supabase/
   migrations/                 schema, constraints, triggers, RLS, views, transactions (applied in order)
   seed.sql                    sample data (fictional people, real GBIF species keys)
-  tests/database_tests.sql    69 database tests, run in one transaction and rolled back
+  tests/database_tests.sql    77 database tests, run in one transaction and rolled back
   queries/report_queries.sql  10 example queries (joins, aggregates, window functions)
 src/
   lib/        Supabase client, auth/role context, GBIF client, types
@@ -69,7 +70,9 @@ src/
 
 ## Database design highlights
 
-- **11 tables** from the ER design, in 3NF. PostgreSQL identifiers are snake_case
+- **11 tables** from the ER design, in 3NF. Animals also carry a clinician-set `care_status`
+  (Critical / In Treatment / Stable / Ready for Release), stamped with who changed it and when.
+  The original design had no status field; it was added in migration 0005. PostgreSQL identifiers are snake_case
   (`RescueCase` → `rescue_case`).
 - **Integrity rules:** CHECK constraints (allowed values, positive amounts, date order),
   UNIQUE keys, and FKs with `ON DELETE RESTRICT`. On top of those:
@@ -99,7 +102,7 @@ check and then roll back, so nothing is changed.
 
 ## Rebuilding the database from scratch
 
-Run the four files in `supabase/migrations/` in order, then `supabase/seed.sql`, either in the
+Run the files in `supabase/migrations/` in order, then `supabase/seed.sql`, either in the
 SQL editor or with `supabase db reset` from the Supabase CLI.
 
 ## Data sources
