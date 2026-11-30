@@ -533,3 +533,29 @@ select {
   background-color: color-mix(in srgb, var(--c) 10%, transparent);
 }
 .status-select option { color: var(--salt); }
+
+/* ------------------------------------------------------- profile/settings */
+.user-link { display: flex; align-items: center; gap: 10px; }
+.user-link:hover { color: var(--veil); }
+.profile-head { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.profile-head h1 { margin: 6px 0 8px; }
+.avatar.xl { width: 88px; height: 88px; font-size: 32px; font-weight: 300; }
+.stat strong.stat-small { font-size: 29px; }
+.form-grid.single { grid-template-columns: 1fr; }
+.settings-note { margin: 0 16px 16px; }
+
+.segmented { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--ghost); }
+.segmented button {
+  border: 0;
+  background: transparent;
+  padding: 10px;
+  cursor: pointer;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ash);
+  transition: color var(--fast), background-color var(--fast);
+}
+.segmented button + button { border-left: 1px solid var(--ghost); }
+.segmented button:hover { color: var(--salt); }
+.segmented button.active { color: var(--salt); background: color-mix(in srgb, var(--salt) 8%, transparent); }

@@ -91,6 +91,8 @@ export default function Staff() {
 }
 
 function StaffPanel({ staff }: { staff: StaffWorkload }) {
+  const { can, staff: me } = useAuth();
+  const canOpen = can('Admin') || me?.staff_id === staff.staff_id;
   const { data } = useLoad(async () => {
     const [care, treatments] = await Promise.all([
       supabase.from('care_assignment')
@@ -111,6 +113,11 @@ function StaffPanel({ staff }: { staff: StaffWorkload }) {
             <strong>{staff.first_name} {staff.last_name}</strong>
             <div><RoleBadge role={staff.role} /></div>
           </div>
+          {canOpen && (
+            <Link to={me?.staff_id === staff.staff_id ? '/profile' : `/staff/${staff.staff_id}`} className="btn btn-xs right">
+              Full profile →
+            </Link>
+          )}
         </div>
         <div className="pad small"><span className="muted">Email</span><br />{staff.email}</div>
       </Card>
@@ -142,7 +149,7 @@ function StaffPanel({ staff }: { staff: StaffWorkload }) {
   );
 }
 
-function StaffDialog({ staff, onClose, onDone }: { staff: StaffWorkload | null; onClose: () => void; onDone: () => void }) {
+export function StaffDialog({ staff, onClose, onDone }: { staff: StaffWorkload | null; onClose: () => void; onDone: () => void }) {
   const [f, setF] = useState({
     first_name: staff?.first_name ?? '', last_name: staff?.last_name ?? '',
     role: (staff?.role ?? 'Volunteer') as Role, email: staff?.email ?? '',

@@ -40,12 +40,14 @@ export default function Layout() {
           <Link to="/intake/new" className="btn btn-primary">+ New Intake</Link>
         )}
         {staff && (
-          <div className="user-chip" title={`${staff.first_name} ${staff.last_name} · ${staff.role}`}>
-            <span className="avatar">{initials(staff.first_name, staff.last_name)}</span>
-            <span className="user-meta">
-              <strong>{staff.first_name}</strong>
-              <small>{staff.role}</small>
-            </span>
+          <div className="user-chip">
+            <Link to="/profile" className="user-link" title="My profile & settings">
+              <span className="avatar">{initials(staff.first_name, staff.last_name)}</span>
+              <span className="user-meta">
+                <strong>{staff.first_name}</strong>
+                <small>{staff.role}</small>
+              </span>
+            </Link>
             <button className="btn btn-ghost btn-sm" onClick={signOut}>Sign out</button>
           </div>
         )}

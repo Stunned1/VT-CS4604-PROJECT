@@ -10,6 +10,7 @@ import NewIntake from './pages/NewIntake';
 import Enclosures from './pages/Enclosures';
 import EnclosureDetail from './pages/EnclosureDetail';
 import Staff from './pages/Staff';
+import Profile from './pages/Profile';
 import Reports from './pages/Reports';
 
 function Gate() {
@@ -41,6 +42,8 @@ function Gate() {
         <Route path="enclosures" element={<Enclosures />} />
         <Route path="enclosures/:id" element={<EnclosureDetail />} />
         <Route path="staff" element={<Staff />} />
+        <Route path="staff/:id" element={<Profile />} />
+        <Route path="profile" element={<Profile />} />
         <Route path="reports" element={<Reports />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
