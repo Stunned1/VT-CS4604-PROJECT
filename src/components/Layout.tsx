@@ -12,7 +12,7 @@ export default function Layout() {
   return (
     <div className="app">
       <header className="topbar">
-        <Link to="/" className="brand">WildTrack</Link>
+        <Link to="/" className="brand">rehab</Link>
         <nav className="nav">
           <NavLink to="/" end>Home</NavLink>
           <NavLink to="/animals">Animals</NavLink>

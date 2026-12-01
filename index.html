@@ -3,13 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WildTrack</title>
+    <title>rehab</title>
     <meta name="color-scheme" content="dark light" />
     <script>
       // Apply the saved (or system) theme before first paint to avoid a flash.
       (function () {
         var t = null;
-        try { t = localStorage.getItem('wildtrack-theme'); } catch (e) {}
+        try { t = localStorage.getItem('rehab-theme'); } catch (e) {}
         if (t !== 'light' && t !== 'dark') {
           t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         }

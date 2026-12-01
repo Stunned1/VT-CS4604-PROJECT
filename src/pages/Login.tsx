@@ -32,7 +32,7 @@ export default function Login() {
     <div className="login-page">
       <ThemeToggle className="login-theme" />
       <form className="login-card" onSubmit={submit}>
-        <h1>WildTrack</h1>
+        <h1>rehab</h1>
         <p className="muted">Wildlife rehabilitation records. Staff sign-in only.</p>
         <Field label="Email">
           <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />

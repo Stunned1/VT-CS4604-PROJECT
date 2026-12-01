@@ -1,5 +1,5 @@
 -- =====================================================================
--- WildTrack: Wildlife Rehabilitation Tracking System
+-- rehab: Wildlife Rehabilitation Tracking System
 -- Migration 0001: core relational schema
 --
 -- Translated from the logical design (CS 4604 "Conceptual, Logical,

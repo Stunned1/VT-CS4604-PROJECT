@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 
 export type Theme = 'light' | 'dark';
-const STORAGE_KEY = 'wildtrack-theme';
+const STORAGE_KEY = 'rehab-theme';
 
 function read(): Theme {
   return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';

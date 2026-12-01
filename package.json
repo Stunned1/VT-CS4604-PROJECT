@@ -1,8 +1,8 @@
 {
-  "name": "wildtrack",
+  "name": "rehab",
   "private": true,
   "version": "1.0.0",
-  "description": "WildTrack - wildlife rehabilitation tracking system (CS 4604)",
+  "description": "rehab - wildlife rehabilitation tracking system (CS 4604)",
   "type": "module",
   "scripts": {
     "dev": "vite",

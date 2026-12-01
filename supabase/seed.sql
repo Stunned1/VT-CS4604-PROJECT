@@ -1,5 +1,5 @@
 -- =====================================================================
--- WildTrack sample data (fictional people; real GBIF species keys).
+-- rehab sample data (fictional people; real GBIF species keys).
 -- Dates are relative to current_date so the demo always looks "live".
 -- Run once on an empty database, as the postgres role, in one
 -- transaction (the deferred animal trigger checks at COMMIT).
@@ -10,15 +10,15 @@ begin;
 
 -- ---------------------------------------------------------------- staff
 insert into public.staff_member (staff_id, first_name, last_name, role, email) values
-  (1, 'Maya',   'Patel',    'Veterinarian',  'vet@wildtrack.example'),
-  (2, 'Jordan', 'Alvarez',  'Rehabilitator', 'rehab@wildtrack.example'),
-  (3, 'Sam',    'Okafor',   'Volunteer',     'volunteer@wildtrack.example'),
-  (4, 'Riley',  'Chen',     'Admin',         'admin@wildtrack.example'),
-  (5, 'Dana',   'Brooks',   'Veterinarian',  'd.brooks@wildtrack.example'),
-  (6, 'Marcus', 'Reed',     'Rehabilitator', 'm.reed@wildtrack.example'),
-  (7, 'Priya',  'Osei',     'Rehabilitator', 'p.osei@wildtrack.example'),
-  (8, 'Leo',    'Martinez', 'Volunteer',     'l.martinez@wildtrack.example'),
-  (9, 'Hannah', 'Kim',      'Volunteer',     'h.kim@wildtrack.example');
+  (1, 'Maya',   'Patel',    'Veterinarian',  'vet@rehab.example'),
+  (2, 'Jordan', 'Alvarez',  'Rehabilitator', 'rehab@rehab.example'),
+  (3, 'Sam',    'Okafor',   'Volunteer',     'volunteer@rehab.example'),
+  (4, 'Riley',  'Chen',     'Admin',         'admin@rehab.example'),
+  (5, 'Dana',   'Brooks',   'Veterinarian',  'd.brooks@rehab.example'),
+  (6, 'Marcus', 'Reed',     'Rehabilitator', 'm.reed@rehab.example'),
+  (7, 'Priya',  'Osei',     'Rehabilitator', 'p.osei@rehab.example'),
+  (8, 'Leo',    'Martinez', 'Volunteer',     'l.martinez@rehab.example'),
+  (9, 'Hannah', 'Kim',      'Volunteer',     'h.kim@rehab.example');
 
 -- ----------------------------------------------------------- enclosures
 insert into public.enclosure (enclosure_id, enclosure_name, enclosure_type, location, capacity) values

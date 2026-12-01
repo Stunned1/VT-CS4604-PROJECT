@@ -1,5 +1,5 @@
 -- =====================================================================
--- WildTrack database test suite
+-- rehab database test suite
 --
 -- Runs every test inside ONE transaction that is rolled back at the end,
 -- so it never changes real data. Requires the seed data (supabase/seed.sql).
@@ -73,12 +73,12 @@ $$;
 -- signed up with a staff email but never verified it.
 insert into auth.users (instance_id, id, aud, role, email, email_confirmed_at)
 values
-  ('00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated', 'vet@wildtrack.example',       now()),
-  ('00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated', 'rehab@wildtrack.example',     now()),
-  ('00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated', 'volunteer@wildtrack.example', now()),
-  ('00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated', 'admin@wildtrack.example',     now()),
+  ('00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated', 'vet@rehab.example',       now()),
+  ('00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated', 'rehab@rehab.example',     now()),
+  ('00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated', 'volunteer@rehab.example', now()),
+  ('00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated', 'admin@rehab.example',     now()),
   ('00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated', 'outsider@test.example',       now()),
-  ('00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated', 'd.brooks@wildtrack.example',  null)
+  ('00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated', 'd.brooks@rehab.example',  null)
 on conflict do nothing;
 
 -- =====================================================================
@@ -97,7 +97,7 @@ select pg_temp.check('A05 age group must be in list', null,
 select pg_temp.check('A06 staff role must be in list', null,
   $q$insert into public.staff_member (first_name, last_name, role, email) values ('A', 'B', 'Janitor', 'ab@x.example')$q$, '23514');
 select pg_temp.check('A07 staff email unique (case-insensitive)', null,
-  $q$insert into public.staff_member (first_name, last_name, role, email) values ('A', 'B', 'Volunteer', 'VET@WildTrack.example')$q$, '23505');
+  $q$insert into public.staff_member (first_name, last_name, role, email) values ('A', 'B', 'Volunteer', 'VET@rehab.example')$q$, '23505');
 select pg_temp.check('A08 staff email must look like an email', null,
   $q$insert into public.staff_member (first_name, last_name, role, email) values ('A', 'B', 'Volunteer', 'not-an-email')$q$, '23514');
 select pg_temp.check('A09 enclosure capacity > 0', null,
@@ -200,7 +200,7 @@ select pg_temp.check('C04 create_intake reuses an existing species (by GBIF key)
        select count(*) into n from public.species where gbif_key = 9510564;
        if n <> 1 then raise exception 'expected 1 species row, got %', n; end if;
      end $x$$q$, 'OK');
-select pg_temp.check('C05 move_animal closes old stay and opens new one', 'rehab@wildtrack.example',
+select pg_temp.check('C05 move_animal closes old stay and opens new one', 'rehab@rehab.example',
   $q$do $x$ declare n int; begin
        perform public.move_animal(1002, 2);
        if not exists (select 1 from public.housing_assignment where animal_id = 1002 and enclosure_id = 2 and end_at is null) then raise exception 'not in new enclosure'; end if;
@@ -208,7 +208,7 @@ select pg_temp.check('C05 move_animal closes old stay and opens new one', 'rehab
        select count(*) into n from public.housing_assignment where animal_id = 1002;
        if n <> 3 then raise exception 'expected 3 stays in history, got %', n; end if;
      end $x$$q$, 'OK');
-select pg_temp.check('C06 move into a full enclosure is rejected', 'rehab@wildtrack.example',
+select pg_temp.check('C06 move into a full enclosure is rejected', 'rehab@rehab.example',
   $q$select public.move_animal(1013, 7)$q$, '23514');
 select pg_temp.check('C07 ...and the animal stays where it was', null,
   $q$do $x$ begin
@@ -244,79 +244,79 @@ select pg_temp.check('D02 signed-out (anon) cannot call RPCs', 'anon',
   $q$select public.move_animal(1004, 2)$q$, '42501');
 select pg_temp.check('D03 signed-in non-staff sees no rows', 'outsider@test.example',
   $q$do $x$ begin if (select count(*) from public.animal) <> 0 then raise exception 'outsider can see animals'; end if; end $x$$q$, 'OK');
-select pg_temp.check('D04 unverified email cannot impersonate staff', 'd.brooks@wildtrack.example',
+select pg_temp.check('D04 unverified email cannot impersonate staff', 'd.brooks@rehab.example',
   $q$do $x$ begin if (select count(*) from public.animal) <> 0 then raise exception 'unverified user can see animals'; end if; end $x$$q$, 'OK');
-select pg_temp.check('D05 volunteer can read animals', 'volunteer@wildtrack.example',
+select pg_temp.check('D05 volunteer can read animals', 'volunteer@rehab.example',
   $q$do $x$ begin if (select count(*) from public.animal_overview) < 20 then raise exception 'volunteer cannot read'; end if; end $x$$q$, 'OK');
-select pg_temp.check('D06 volunteer cannot log a treatment', 'volunteer@wildtrack.example',
+select pg_temp.check('D06 volunteer cannot log a treatment', 'volunteer@rehab.example',
   $q$insert into public.treatment (animal_id, staff_id, treatment_type) values (1004, 3, 'Exam')$q$, '42501');
-select pg_temp.check('D07 volunteer cannot do an intake', 'volunteer@wildtrack.example',
+select pg_temp.check('D07 volunteer cannot do an intake', 'volunteer@rehab.example',
   $q$select public.create_intake(p_found_location => 'x', p_rescue_reason => 'x', p_initial_condition => 'x', p_enclosure_id => 6, p_species_id => 1)$q$, '42501');
-select pg_temp.check('D08 volunteer cannot move animals', 'volunteer@wildtrack.example',
+select pg_temp.check('D08 volunteer cannot move animals', 'volunteer@rehab.example',
   $q$select public.move_animal(1004, 2)$q$, '42501');
-select pg_temp.check('D09 finder phone hidden from direct SELECT', 'rehab@wildtrack.example',
+select pg_temp.check('D09 finder phone hidden from direct SELECT', 'rehab@rehab.example',
   $q$select finder_phone from public.rescue_case$q$, '42501');
-select pg_temp.check('D10 volunteer cannot read finder contact', 'volunteer@wildtrack.example',
+select pg_temp.check('D10 volunteer cannot read finder contact', 'volunteer@rehab.example',
   $q$select * from public.get_finder_contact(4)$q$, '42501');
-select pg_temp.check('D11 rehabilitator can read finder contact', 'rehab@wildtrack.example',
+select pg_temp.check('D11 rehabilitator can read finder contact', 'rehab@rehab.example',
   $q$do $x$ begin if (select finder_phone from public.get_finder_contact(4)) is null then raise exception 'no phone returned'; end if; end $x$$q$, 'OK');
-select pg_temp.check('D12 rehabilitator cannot prescribe medication', 'rehab@wildtrack.example',
+select pg_temp.check('D12 rehabilitator cannot prescribe medication', 'rehab@rehab.example',
   $q$insert into public.medication_plan (animal_id, medication_name, dose_amount, dose_unit, interval_hours) values (1004, 'Meloxicam', 0.3, 'mg', 24)$q$, '42501');
-select pg_temp.check('D13 veterinarian can prescribe medication', 'vet@wildtrack.example',
+select pg_temp.check('D13 veterinarian can prescribe medication', 'vet@rehab.example',
   $q$insert into public.medication_plan (animal_id, medication_name, dose_amount, dose_unit, interval_hours) values (1004, 'Meloxicam', 0.3, 'mg', 24)$q$, 'OK');
-select pg_temp.check('D14 rehabilitator cannot log treatment under a vet''s name', 'rehab@wildtrack.example',
+select pg_temp.check('D14 rehabilitator cannot log treatment under a vet''s name', 'rehab@rehab.example',
   $q$insert into public.treatment (animal_id, staff_id, treatment_type) values (1004, 1, 'Exam')$q$, '42501');
-select pg_temp.check('D15 rehabilitator can log own treatment', 'rehab@wildtrack.example',
+select pg_temp.check('D15 rehabilitator can log own treatment', 'rehab@rehab.example',
   $q$insert into public.treatment (animal_id, staff_id, treatment_type) values (1004, 2, 'Weight check')$q$, 'OK');
-select pg_temp.check('D16 rehabilitator cannot record euthanasia', 'rehab@wildtrack.example',
+select pg_temp.check('D16 rehabilitator cannot record euthanasia', 'rehab@rehab.example',
   $q$select public.record_outcome(17, 'Euthanized')$q$, '42501');
-select pg_temp.check('D17 veterinarian can record euthanasia', 'vet@wildtrack.example',
+select pg_temp.check('D17 veterinarian can record euthanasia', 'vet@rehab.example',
   $q$select public.record_outcome(17, 'Euthanized', current_date, null, 'Test')$q$, 'OK');
-select pg_temp.check('D18 admin can add an enclosure', 'admin@wildtrack.example',
+select pg_temp.check('D18 admin can add an enclosure', 'admin@rehab.example',
   $q$insert into public.enclosure (enclosure_name, enclosure_type, location, capacity) values ('Test Crate', 'Crate', 'Clinic', 1)$q$, 'OK');
-select pg_temp.check('D19 rehabilitator cannot add an enclosure', 'rehab@wildtrack.example',
+select pg_temp.check('D19 rehabilitator cannot add an enclosure', 'rehab@rehab.example',
   $q$insert into public.enclosure (enclosure_name, enclosure_type, location, capacity) values ('Test Crate 2', 'Crate', 'Clinic', 1)$q$, '42501');
-select pg_temp.check('D20 admin cannot log treatments', 'admin@wildtrack.example',
+select pg_temp.check('D20 admin cannot log treatments', 'admin@rehab.example',
   $q$insert into public.treatment (animal_id, staff_id, treatment_type) values (1004, 4, 'Exam')$q$, '42501');
-select pg_temp.check('D21 nobody can delete clinical history via the API', 'admin@wildtrack.example',
+select pg_temp.check('D21 nobody can delete clinical history via the API', 'admin@rehab.example',
   $q$delete from public.treatment$q$, '42501');
-select pg_temp.check('D22 non-admin update of staff roles has no effect', 'vet@wildtrack.example',
+select pg_temp.check('D22 non-admin update of staff roles has no effect', 'vet@rehab.example',
   $q$do $x$ begin
        update public.staff_member set role = 'Admin' where staff_id = 1;
        if (select role from public.staff_member where staff_id = 1) <> 'Veterinarian' then raise exception 'vet promoted self'; end if;
      end $x$$q$, 'OK');
-select pg_temp.check('D23 current_staff() returns the signed-in staff member', 'rehab@wildtrack.example',
+select pg_temp.check('D23 current_staff() returns the signed-in staff member', 'rehab@rehab.example',
   $q$do $x$ begin if (select role from public.current_staff()) <> 'Rehabilitator' then raise exception 'wrong staff'; end if; end $x$$q$, 'OK');
 
 -- =====================================================================
 -- E. Clinician-set care status (migration 0005)
 -- =====================================================================
-select pg_temp.check('E01 rehabilitator can change status; who/when is stamped', 'rehab@wildtrack.example',
+select pg_temp.check('E01 rehabilitator can change status; who/when is stamped', 'rehab@rehab.example',
   $q$do $x$ begin
        update public.animal set care_status = 'Ready for Release' where animal_id = 1004;
        if (select care_status from public.animal where animal_id = 1004) <> 'Ready for Release' then raise exception 'not changed'; end if;
        if (select status_updated_by from public.animal where animal_id = 1004) is distinct from
-          (select staff_id from public.staff_member where email = 'rehab@wildtrack.example') then raise exception 'not stamped'; end if;
+          (select staff_id from public.staff_member where email = 'rehab@rehab.example') then raise exception 'not stamped'; end if;
      end $x$$q$, 'OK');
-select pg_temp.check('E02 admin cannot change status', 'admin@wildtrack.example',
+select pg_temp.check('E02 admin cannot change status', 'admin@rehab.example',
   $q$update public.animal set care_status = 'Critical' where animal_id = 1002$q$, '42501');
-select pg_temp.check('E03 status must be in list', 'vet@wildtrack.example',
+select pg_temp.check('E03 status must be in list', 'vet@rehab.example',
   $q$update public.animal set care_status = 'Sleeping' where animal_id = 1002$q$, '23514');
-select pg_temp.check('E04 discharged animal status is frozen', 'vet@wildtrack.example',
+select pg_temp.check('E04 discharged animal status is frozen', 'vet@rehab.example',
   $q$update public.animal set care_status = 'Critical' where animal_id = 1001$q$, '23514');
-select pg_temp.check('E05 volunteer status update has no effect (RLS)', 'volunteer@wildtrack.example',
+select pg_temp.check('E05 volunteer status update has no effect (RLS)', 'volunteer@rehab.example',
   $q$do $x$ begin
        update public.animal set care_status = 'Critical' where animal_id = 1002;
        if (select care_status from public.animal where animal_id = 1002) <> 'In Treatment' then raise exception 'volunteer changed status'; end if;
      end $x$$q$, 'OK');
-select pg_temp.check('E06 audit columns cannot be written directly', 'rehab@wildtrack.example',
+select pg_temp.check('E06 audit columns cannot be written directly', 'rehab@rehab.example',
   $q$update public.animal set status_updated_by = 1 where animal_id = 1004$q$, '42501');
 select pg_temp.check('E07 overdue follow-up shows as needs_review flag', null,
   $q$do $x$ begin
        if not (select needs_review from public.animal_overview where animal_id = 1004) then raise exception 'flag missing'; end if;
        if (select status from public.animal_overview where animal_id = 1004) <> (select care_status from public.animal where animal_id = 1004) then raise exception 'status not care_status'; end if;
      end $x$$q$, 'OK');
-select pg_temp.check('E08 intake can set an initial status', 'rehab@wildtrack.example',
+select pg_temp.check('E08 intake can set an initial status', 'rehab@rehab.example',
   $q$do $x$ declare v int; begin
        v := public.create_intake(p_found_location => 'x', p_rescue_reason => 'x', p_initial_condition => 'x',
                                  p_enclosure_id => 6, p_species_id => 6, p_care_status => 'Critical');

@@ -1,5 +1,5 @@
 -- =====================================================================
--- WildTrack: example queries (read-only). Each answers a real question a
+-- rehab: example queries (read-only). Each answers a real question a
 -- rehabilitation center asks. Several of them back views the app uses.
 -- =====================================================================
 

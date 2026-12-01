@@ -1,8 +1,8 @@
-# WildTrack: Wildlife Rehabilitation Tracking System
+# rehab: Wildlife Rehabilitation Tracking System
 
 CS 4604 project by Aidan Nguyen, Ethan Nguyen, Chong Ou-Yang and Benjamin Li.
 
-WildTrack keeps the records of a wildlife rehabilitation center: each rescued animal's
+rehab keeps the records of a wildlife rehabilitation center: each rescued animal's
 intake, species (from the GBIF API), enclosure, caregivers, treatments, medication plans,
 feeding schedules and final outcome.
 
@@ -27,12 +27,12 @@ signed-out requests are refused, and row-level security decides what each signed
 A signed-in user is treated as the staff member whose `staff_member.email` matches their
 **confirmed** login email. The sample data has one staff record per role:
 
-| Email                         | Role          |
-| ----------------------------- | ------------- |
-| `admin@wildtrack.example`     | Admin         |
-| `vet@wildtrack.example`       | Veterinarian  |
-| `rehab@wildtrack.example`     | Rehabilitator |
-| `volunteer@wildtrack.example` | Volunteer     |
+| Email                     | Role          |
+| ------------------------- | ------------- |
+| `admin@rehab.example`     | Admin         |
+| `vet@rehab.example`       | Veterinarian  |
+| `rehab@rehab.example`     | Rehabilitator |
+| `volunteer@rehab.example` | Volunteer     |
 
 To create the logins: Supabase dashboard → **Authentication → Users → Add user → Create new user**,
 enter one of the emails above with a password, and tick **Auto Confirm User**.
