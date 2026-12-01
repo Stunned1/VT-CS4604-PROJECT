@@ -564,3 +564,19 @@ select {
 .segmented button + button { border-left: 1px solid var(--ghost); }
 .segmented button:hover { color: var(--salt); }
 .segmented button.active { color: var(--salt); background: color-mix(in srgb, var(--salt) 8%, transparent); }
+
+/* Password change: show/hide toggle, strength meter, rule checklist. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pw-input { position: relative; display: block; }
+.pw-input input { width: 100%; padding-right: 56px; }
+.pw-input .link-btn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; }
+.pw-check { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px; margin-top: -4px; }
+.pw-meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+.pw-meter span { height: 3px; background: var(--ghost); }
+.pw-1 .on { background: var(--red); }
+.pw-2 .on { background: var(--amber); }
+.pw-3 .on, .pw-4 .on { background: var(--green); }
+.pw-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--ash); }
+.pw-rules { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; font-size: 11px; letter-spacing: 0.04em; color: var(--ash); }
+.pw-rules li { padding: 1px 0; }
+.pw-rules li.ok { color: var(--green); }

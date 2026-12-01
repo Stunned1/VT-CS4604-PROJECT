@@ -39,6 +39,11 @@ enter one of the emails above with a password, and tick **Auto Confirm User**.
 For a real account, an admin adds the person on the Staff page; they then use
 **Create an account** on the sign-in screen and confirm their email.
 
+To change a password, open **My profile → Password**. The form asks for the current password
+and only accepts a new one that meets every rule on the live checklist: at least 10 characters,
+upper- and lowercase letters, a number or symbol, no name or email, not a common password,
+and different from the current one. By default it also signs you out on your other devices.
+
 ## What each role can do
 
 | Action                                         | Admin | Vet | Rehab | Volunteer |
@@ -95,7 +100,7 @@ src/
 ## Testing
 
 ```bash
-npm test                                                  # GBIF mapping/cleaning unit tests
+npm test                                                  # GBIF mapping and password-rule unit tests
 npm run build                                             # type-check + production build
 psql "$DATABASE_URL" -f supabase/tests/database_tests.sql # database tests (needs seed data)
 ```

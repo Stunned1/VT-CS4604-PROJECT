@@ -4,6 +4,7 @@ import { describeError, supabase } from '../lib/supabase';
 import { must, useLoad } from '../lib/useLoad';
 import { useAuth } from '../lib/auth';
 import { switchTheme, useTheme } from '../lib/theme';
+import { passwordRules, passwordStrength, STRENGTH_LABELS } from '../lib/password';
 import type { AnimalOverview, StaffWorkload } from '../lib/types';
 import { formatDate, initials, speciesLabel } from '../lib/format';
 import AnimalTable from '../components/AnimalTable';
@@ -206,44 +207,111 @@ function Settings() {
 }
 
 function PasswordForm() {
+  const { session, staff } = useAuth();
+  const [current, setCurrent] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [signOutOthers, setSignOutOthers] = useState(true);
   const [error, setError] = useState('');
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState('');
   const [busy, setBusy] = useState(false);
+
+  const email = session?.user.email ?? staff?.email ?? '';
+  const ctx = { email, firstName: staff?.first_name, lastName: staff?.last_name, current };
+  const rules = passwordRules(password, ctx);
+  const strength = passwordStrength(password, ctx);
+  const acceptable = rules.every((r) => r.ok);
   const mismatch = confirm.length > 0 && confirm !== password;
+  const ready = current.length > 0 && acceptable && confirm === password;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (mismatch) return;
+    if (!ready) return;
     setBusy(true);
     setError('');
-    setDone(false);
-    const { error } = await supabase.auth.updateUser({ password });
-    setBusy(false);
-    if (error) return setError(describeError(error));
-    setDone(true);
-    setPassword('');
-    setConfirm('');
+    setDone('');
+    try {
+      // Re-check the current password first, so an unattended signed-in
+      // browser cannot be used to take over the account.
+      const check = await supabase.auth.signInWithPassword({ email, password: current });
+      if (check.error) {
+        return setError(check.error.message.toLowerCase().includes('invalid')
+          ? 'Your current password is incorrect.'
+          : describeError(check.error));
+      }
+      // current_password is also enforced server-side when the project turns on
+      // "Require current password when updating"; otherwise it is ignored.
+      const { error } = await supabase.auth.updateUser({ password, current_password: current });
+      if (error) return setError(describeError(error));
+      let note = 'Password updated.';
+      if (signOutOthers) {
+        const out = await supabase.auth.signOut({ scope: 'others' });
+        note += out.error ? ' Other devices could not be signed out; try again from Sign out.' : ' Other devices were signed out.';
+      }
+      setDone(note);
+      setCurrent('');
+      setPassword('');
+      setConfirm('');
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <form onSubmit={submit}>
       <div className="form-grid single">
-        <Field label="New password" hint="At least 8 characters.">
-          <input type="password" autoComplete="new-password" required minLength={8} value={password}
-            onChange={(e) => setPassword(e.target.value)} />
+        <Field label="Current password">
+          <PasswordInput autoComplete="current-password" value={current} onChange={setCurrent} />
         </Field>
-        <Field label="Confirm password" error={mismatch ? 'Passwords do not match.' : undefined}>
-          <input type="password" autoComplete="new-password" required minLength={8} value={confirm}
-            onChange={(e) => setConfirm(e.target.value)} />
+        <Field label="New password">
+          <PasswordInput autoComplete="new-password" value={password} onChange={setPassword} />
         </Field>
+        {password && (
+          <div className="pw-check" aria-live="polite">
+            <div className={`pw-meter pw-${strength}`} role="meter" aria-valuemin={0} aria-valuemax={4}
+              aria-valuenow={strength} aria-label="Password strength">
+              {[1, 2, 3, 4].map((i) => <span key={i} className={i <= strength ? 'on' : ''} />)}
+            </div>
+            <span className="pw-label">{STRENGTH_LABELS[strength]}</span>
+            <ul className="pw-rules">
+              {rules.map((r) => (
+                <li key={r.id} className={r.ok ? 'ok' : ''}>
+                  <span aria-hidden="true">{r.ok ? '✓' : '·'}</span> {r.label}
+                  <span className="sr-only">{r.ok ? ' (met)' : ' (not met)'}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <Field label="Confirm new password" error={mismatch ? 'Passwords do not match.' : undefined}>
+          <PasswordInput autoComplete="new-password" value={confirm} onChange={setConfirm} />
+        </Field>
+        <label className="checkbox">
+          <input type="checkbox" checked={signOutOthers} onChange={(e) => setSignOutOthers(e.target.checked)} />
+          Sign out on my other devices
+        </label>
       </div>
       <ErrorNote message={error} />
-      {done && <div className="info-note settings-note">Password updated.</div>}
+      {done && <div className="info-note settings-note">{done}</div>}
       <div className="form-actions">
-        <button className="btn btn-primary" disabled={busy || mismatch}>{busy ? 'Saving…' : 'Update password'}</button>
+        <button className="btn btn-primary" disabled={busy || !ready}>{busy ? 'Saving…' : 'Update password'}</button>
       </div>
     </form>
+  );
+}
+
+function PasswordInput({ value, onChange, autoComplete }: {
+  value: string; onChange: (v: string) => void; autoComplete: string;
+}) {
+  const [shown, setShown] = useState(false);
+  return (
+    <span className="pw-input">
+      <input type={shown ? 'text' : 'password'} autoComplete={autoComplete} required value={value}
+        onChange={(e) => onChange(e.target.value)} />
+      <button type="button" className="link-btn" onClick={() => setShown(!shown)}
+        aria-label={shown ? 'Hide password' : 'Show password'} aria-pressed={shown}>
+        {shown ? 'Hide' : 'Show'}
+      </button>
+    </span>
   );
 }
