@@ -415,7 +415,7 @@ input[type='checkbox'] { accent-color: var(--salt); width: 14px; height: 14px; }
 .form-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 0 16px 16px; }
 .narrow > form > .form-actions { padding: 0; }
 
-.error-note, .info-note {
+.error-note, .info-note, .review-note {
   --c: var(--red);
   border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
   background: color-mix(in srgb, var(--c) 8%, transparent);
@@ -423,7 +423,7 @@ input[type='checkbox'] { accent-color: var(--salt); width: 14px; height: 14px; }
   margin: 0 16px 16px;
   line-height: 1.6;
 }
-.error-note::before, .info-note::before {
+.error-note::before, .info-note::before, .review-note::before {
   display: block;
   font-size: 10px;
   text-transform: uppercase;
@@ -434,7 +434,12 @@ input[type='checkbox'] { accent-color: var(--salt); width: 14px; height: 14px; }
 .error-note::before { content: '● Not saved'; color: var(--red); }
 .info-note { --c: var(--blue); }
 .info-note::before { content: '● Note'; color: var(--blue); }
-.stack > .error-note, .narrow .error-note, .login-card .error-note, .login-card .info-note { margin: 0; }
+.review-note { --c: var(--amber); }
+.review-note::before { content: '● Needs review'; color: var(--amber); }
+.review-note p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.review-note p + p { margin-top: 8px; }
+.review-note p > .btn { margin-left: auto; }
+.stack > .error-note, .stack > .review-note, .narrow .error-note, .login-card .error-note, .login-card .info-note { margin: 0; }
 
 .gbif-results { list-style: none; margin: 0; padding: 0; border: 1px solid var(--ghost); max-height: 300px; overflow-y: auto; }
 .gbif-results li + li { border-top: 1px solid var(--ghost); }

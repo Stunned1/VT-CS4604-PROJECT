@@ -45,10 +45,17 @@ export interface AnimalOverview {
   /** Outcome type once discharged, otherwise the clinician-set care status. */
   status: string;
   care_status: CareStatus;
-  /** An open follow-up is past due (computed, not stored). */
+  /** In care and either flagged by staff or an open follow-up is past due. */
   needs_review: boolean;
   status_updated_at: string | null;
   status_updated_by_name: string | null;
+  /** A vet/rehabilitator flagged the animal for review (manual). */
+  review_requested: boolean;
+  /** An open follow-up is past due (automatic). */
+  follow_up_overdue: boolean;
+  review_note: string | null;
+  review_requested_at: string | null;
+  review_requested_by_name: string | null;
 }
 
 export interface EnclosureOccupancy {

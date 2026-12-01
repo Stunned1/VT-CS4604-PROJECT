@@ -17,9 +17,15 @@ export function StatusBadge({ status }: { status: string }) {
   return <span className={`badge tone-${STATUS_TONES[status] ?? 'grey'}`}>{status}</span>;
 }
 
-/** Automatic flag: an open treatment follow-up is overdue. */
-export function NeedsReviewFlag() {
-  return <span className="badge tone-amber" title="A treatment follow-up is overdue">Needs Review</span>;
+/** Shown when staff flagged the animal and/or a treatment follow-up is overdue. */
+export function NeedsReviewFlag({ animal }: {
+  animal: { review_requested: boolean; follow_up_overdue: boolean; review_note: string | null };
+}) {
+  const reasons = [
+    animal.review_requested && (animal.review_note ? `Flagged: ${animal.review_note}` : 'Flagged by staff'),
+    animal.follow_up_overdue && 'A treatment follow-up is overdue',
+  ].filter(Boolean);
+  return <span className="badge tone-amber" title={reasons.join('\n')}>Needs Review</span>;
 }
 
 export function RoleBadge({ role }: { role: string }) {

@@ -48,7 +48,7 @@ export default function AnimalTable({ rows }: { rows: AnimalOverview[] }) {
               <td>
                 <span className="badge-stack">
                   <StatusBadge status={a.status} />
-                  {a.needs_review && <NeedsReviewFlag />}
+                  {a.needs_review && <NeedsReviewFlag animal={a} />}
                 </span>
               </td>
             </tr>

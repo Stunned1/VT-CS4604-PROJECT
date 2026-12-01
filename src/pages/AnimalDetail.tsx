@@ -12,7 +12,7 @@ import { formatDate, formatDateTime, sexLabel, todayISO } from '../lib/format';
 import { Card, Empty, ErrorNote, Field, Loading, Modal, NeedsReviewFlag, STATUS_TONES, StatusBadge } from '../components/ui';
 
 type Tab = 'treatments' | 'medications' | 'feeding' | 'housing' | 'case';
-type Dialog = null | 'treatment' | 'medication' | 'feeding' | 'move' | 'outcome' | 'assign';
+type Dialog = null | 'treatment' | 'medication' | 'feeding' | 'move' | 'outcome' | 'assign' | 'review';
 
 const isActive = (row: { start_at: string; end_at: string | null }) =>
   new Date(row.start_at) <= new Date() && (!row.end_at || new Date(row.end_at) > new Date());
@@ -117,7 +117,7 @@ export default function AnimalDetail() {
                 ) : (
                   <StatusBadge status={a.status} />
                 )}
-                {a.needs_review && <NeedsReviewFlag />}
+                {a.needs_review && <NeedsReviewFlag animal={a} />}
                 {inCare && a.status_updated_at && (
                   <div className="status-meta">
                     Status set {formatDateTime(a.status_updated_at)}
@@ -144,6 +144,39 @@ export default function AnimalDetail() {
               )}
             </dl>
           </Card>
+
+          {a.needs_review && (
+            <div className="review-note">
+              {a.review_requested && (
+                <p>
+                  <span>
+                    {a.review_note ?? 'Flagged for review.'}{' '}
+                    <span className="muted small">
+                      {a.review_requested_by_name ? `${a.review_requested_by_name}, ` : ''}
+                      {a.review_requested_at && formatDateTime(a.review_requested_at)}
+                    </span>
+                  </span>
+                  {clinical && (
+                    <span className="right nowrap">
+                      <button className="btn btn-xs" onClick={() => setDialog('review')}>Edit</button>{' '}
+                      <button className="btn btn-xs" onClick={() => act(() =>
+                        supabase.from('animal').update({ review_requested: false }).eq('animal_id', a.animal_id))}>
+                        Mark reviewed
+                      </button>
+                    </span>
+                  )}
+                </p>
+              )}
+              {a.follow_up_overdue && (
+                <p>
+                  <span>A treatment follow-up is overdue. It clears once the follow-up is marked done.</span>
+                  {tab !== 'treatments' && (
+                    <button className="btn btn-xs" onClick={() => setTab('treatments')}>Show treatments</button>
+                  )}
+                </p>
+              )}
+            </div>
+          )}
 
           <ErrorNote message={actionError} />
 
@@ -328,6 +361,9 @@ export default function AnimalDetail() {
               <div className="pad stack-sm">
                 {intakeStaff && <button className="btn btn-block" onClick={() => setDialog('move')}>Move Enclosure</button>}
                 {can('Veterinarian') && <button className="btn btn-block" onClick={() => setDialog('medication')}>Add Medication Plan</button>}
+                {clinical && !a.review_requested && (
+                  <button className="btn btn-block" onClick={() => setDialog('review')}>Flag for Review</button>
+                )}
                 {clinical && <button className="btn btn-block" onClick={() => setDialog('outcome')}>Record Outcome</button>}
               </div>
             </Card>
@@ -347,6 +383,9 @@ export default function AnimalDetail() {
       {dialog === 'outcome' && (
         <OutcomeDialog caseId={a.case_id} minDate={a.intake_date} isVet={can('Veterinarian')}
           onClose={() => setDialog(null)} onDone={closeAndReload} />
+      )}
+      {dialog === 'review' && (
+        <ReviewDialog animal={a} onClose={() => setDialog(null)} onDone={closeAndReload} />
       )}
       {dialog === 'assign' && (
         <AssignDialog animalId={a.animal_id} staffList={data.staffList.filter((s) => !activeCare.some((c) => c.staff_id === s.staff_id))}
@@ -580,6 +619,26 @@ function AssignDialog({ animalId, staffList, onClose, onDone }: {
           ))}
         </select>
       </Field>
+    </FormDialog>
+  );
+}
+
+function ReviewDialog({ animal, onClose, onDone }: { animal: AnimalOverview; onClose: () => void; onDone: () => void }) {
+  const [note, setNote] = useState(animal.review_note ?? '');
+  const editing = animal.review_requested;
+  return (
+    <FormDialog title={editing ? 'Edit review flag' : 'Flag for review'} submitLabel={editing ? 'Save' : 'Flag'}
+      onClose={onClose} onDone={onDone}
+      submit={() => supabase.from('animal')
+        .update({ review_requested: true, review_note: note.trim() || null })
+        .eq('animal_id', animal.animal_id)}>
+      <Field label="What needs reviewing?" wide hint="Optional. Shown to everyone on this animal's page and in the list.">
+        <textarea rows={3} maxLength={300} value={note} autoFocus
+          onChange={(e) => setNote(e.target.value)} placeholder="e.g. Not eating since yesterday; please recheck wing" />
+      </Field>
+      <p className="muted small field-wide">
+        The animal shows as Needs Review until a vet or rehabilitator marks it reviewed.
+      </p>
     </FormDialog>
   );
 }

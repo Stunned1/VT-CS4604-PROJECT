@@ -324,6 +324,52 @@ select pg_temp.check('E08 intake can set an initial status', 'rehab@rehab.exampl
      end $x$$q$, 'OK');
 
 -- =====================================================================
+-- F. Manual review flag (migration 0006). Animal 1005 is in care with no follow-ups.
+-- =====================================================================
+select pg_temp.check('F01 rehabilitator can flag for review; who/when is stamped', 'rehab@rehab.example',
+  $q$do $x$ begin
+       update public.animal set review_requested = true, review_note = '  Not eating  ' where animal_id = 1005;
+       if (select review_note from public.animal where animal_id = 1005) <> 'Not eating' then raise exception 'note not saved/trimmed'; end if;
+       if (select review_requested_by from public.animal where animal_id = 1005) is distinct from
+          (select staff_id from public.staff_member where email = 'rehab@rehab.example') then raise exception 'not stamped'; end if;
+       if (select review_requested_at from public.animal where animal_id = 1005) is null then raise exception 'no timestamp'; end if;
+     end $x$$q$, 'OK');
+select pg_temp.check('F02 flagged animal shows as needs_review without an overdue follow-up', null,
+  $q$do $x$ begin
+       if not (select needs_review and review_requested and not follow_up_overdue
+               from public.animal_overview where animal_id = 1005) then raise exception 'flag not in view'; end if;
+       if (select review_requested_by_name from public.animal_overview where animal_id = 1005) is null then raise exception 'no name'; end if;
+     end $x$$q$, 'OK');
+select pg_temp.check('F03 mark reviewed clears flag, note and stamp', 'vet@rehab.example',
+  $q$do $x$ begin
+       update public.animal set review_requested = false where animal_id = 1005;
+       if (select review_requested or review_note is not null or review_requested_at is not null or review_requested_by is not null
+           from public.animal where animal_id = 1005) then raise exception 'not cleared'; end if;
+       if (select needs_review from public.animal_overview where animal_id = 1005) then raise exception 'still needs review'; end if;
+     end $x$$q$, 'OK');
+select pg_temp.check('F04 admin cannot flag for review', 'admin@rehab.example',
+  $q$update public.animal set review_requested = true where animal_id = 1005$q$, '42501');
+select pg_temp.check('F05 volunteer flag has no effect (RLS)', 'volunteer@rehab.example',
+  $q$do $x$ begin
+       update public.animal set review_requested = true where animal_id = 1006;
+       if (select review_requested from public.animal where animal_id = 1006) then raise exception 'volunteer flagged'; end if;
+     end $x$$q$, 'OK');
+select pg_temp.check('F06 discharged animal cannot be flagged', 'vet@rehab.example',
+  $q$update public.animal set review_requested = true where animal_id = 1001$q$, '23514');
+select pg_temp.check('F07 review audit columns cannot be written directly', 'rehab@rehab.example',
+  $q$update public.animal set review_requested_by = 1 where animal_id = 1005$q$, '42501');
+select pg_temp.check('F08 a note needs the flag', 'rehab@rehab.example',
+  $q$do $x$ begin
+       update public.animal set review_note = 'stray note' where animal_id = 1006;
+       if (select review_note from public.animal where animal_id = 1006) is not null then raise exception 'note without flag kept'; end if;
+     end $x$$q$, 'OK');
+select pg_temp.check('F09 overdue follow-up still flags on its own', null,
+  $q$do $x$ begin
+       if not (select needs_review and follow_up_overdue and not review_requested
+               from public.animal_overview where animal_id = 1004) then raise exception 'overdue reason missing'; end if;
+     end $x$$q$, 'OK');
+
+-- =====================================================================
 -- Results
 -- =====================================================================
 select
